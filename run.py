@@ -2,7 +2,7 @@ import random
 from tqdm import tqdm
 
 def simulateGame(winOdds= 0.5):
-    win = random.random() < winOdds
+    win = random.randint(1, 10000) <= winOdds * 10000
     return win
 
 def simulateSeason(numGames=162, winOdds=0.3):
@@ -11,13 +11,13 @@ def simulateSeason(numGames=162, winOdds=0.3):
     wins = 0
     games = []
 
-    # Simulate a number of games
-    # print(f"Simulating {numGames} games with win odds of {winOdds:.2f}")
-
     todo = range(numGames)
     for _ in todo:
-        games.append(simulateGame(winOdds))
+        result  = simulateGame(winOdds)
+        # print('W' if result else 'L', end='')
+        games.append(result)
 
+    print()  # New line after season results
     wins = sum(games)
     longestStreak = 0
     currentStreak = 0
@@ -26,7 +26,7 @@ def simulateSeason(numGames=162, winOdds=0.3):
     for game in games:
         if game:
             currentStreak += 1
-            lonngestStreak = max(longestStreak, currentStreak)
+            longestStreak = max(longestStreak, currentStreak)
         else:
             currentStreak = 0
     # longest losing streak
@@ -41,10 +41,10 @@ def simulateSeason(numGames=162, winOdds=0.3):
             currentLosingStreak = 0
 
     losses = numGames - wins
-    return wins, losses, lonngestStreak, longestLosingStreak
+    return wins, losses, longestStreak, longestLosingStreak
 
 def main():
-    numSimulations = 1000000
+    numSimulations = 1000
     totalWins = 0
     totalLosses = 0
     totalLongestWinningStreak = 0
@@ -55,7 +55,7 @@ def main():
 
     todo = range(numSimulations)
     for _ in tqdm(todo, desc="Simulating seasons"):
-        wins, losses, longestWinningStreak, longestLosingStreak = simulateSeason(162, 0.51)
+        wins, losses, longestWinningStreak, longestLosingStreak = simulateSeason(162, 0.5)
         totalWins += wins
         totalLosses += losses
         totalLongestWinningStreak += longestWinningStreak
@@ -70,6 +70,9 @@ def main():
     avgLongestWinningStreak = totalLongestWinningStreak / numSimulations
     avgLongestLosingStreak = totalLongestLosingStreak / numSimulations
 
+    bestRecord = max(seasonWins)
+    worstRecord = min(seasonWins)
+
     print(f"After {numSimulations} simulations:")
     print(f"Average Wins: {avgWins:.2f}")
     print(f"Average Losses: {avgLosses:.2f}")
@@ -78,6 +81,8 @@ def main():
     print(f"Longest Winning Streak: {max(winStreaks)}")
     print(f"Longest Losing Streak: {max(lossingStreaks)}")
     print(f"Winning seasons (>= 82 wins): {sum(1 for w in seasonWins if w >= 82)} out of {numSimulations}")
+    print(f"Best Season Record: {bestRecord}")
+    print(f"Worst Season Record: {worstRecord}")
 
 if __name__ == "__main__":
     main()
